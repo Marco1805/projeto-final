@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/formularios.css">
   <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/visual.css">
 </head>
 <body>
   <a class="saltar" href="#conteudo">Saltar para o conteúdo</a>
@@ -22,9 +23,10 @@
 
   <main id="conteudo" tabindex="-1">
     <section class="hero sobre-escuro" id="hero" aria-labelledby="titulo-hero">
+      <img class="hero__foto" src="https://commons.wikimedia.org/wiki/Special:FilePath/2019_Porsche_Macan_S-A_facelift_2.0_Front.jpg?width=2000" alt="" fetchpriority="high">
       <div class="contentor hero__conteudo">
         <div class="hero__texto">
-          <h1 id="titulo-hero">Automóveis Selecionados com Garantia e Confiança</h1>
+          <h1 id="titulo-hero">Carros selecionados.<br>Preço claro.</h1>
           <p class="hero__apresentacao" id="hero-apresentacao"></p>
           <div class="hero__acoes">
             <a class="botao botao--primario" href="catalogo.html">Consultar Stock</a>
@@ -33,7 +35,7 @@
         </div>
 
         <form class="pesquisa-rapida" action="catalogo.html" method="get">
-          <h2>Pesquisa rápida de viaturas</h2>
+          <h2 class="so-leitores">Pesquisa rápida de viaturas</h2>
           <div class="campo">
             <label for="pr-marca">Marca</label>
             <select id="pr-marca" name="marca">
@@ -87,7 +89,7 @@
               <option value="100000">100 000 €</option>
             </select>
           </div>
-          <button class="botao botao--primario" type="submit">Pesquisar Viaturas</button>
+          <button class="botao botao--primario" type="submit" id="pr-botao">Ver viaturas</button>
         </form>
       </div>
     </section>

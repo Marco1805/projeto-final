@@ -42,16 +42,31 @@ async function preencherMarcas() {
   try {
     const marcas = await listarMarcas();
     if (!marcas.length) return;
+    const totalStock = marcas.reduce((t, m) => t + m.total, 0);
+    const botaoPesquisa = document.getElementById("pr-botao");
+    if (botaoPesquisa && totalStock) botaoPesquisa.textContent = `Ver ${totalStock} ${totalStock === 1 ? "viatura" : "viaturas"}`;
     lista.innerHTML = marcas
       .map(
         ({ marca, total }) =>
-          `<li><a class="cartao-marca" href="catalogo.html?marca=${encodeURIComponent(marca)}"><strong>${esc(marca)}</strong><span>${total} ${total === 1 ? "viatura" : "viaturas"}</span></a></li>`
+          `<li><a class="cartao-marca" href="catalogo.html?marca=${encodeURIComponent(marca)}">${logoMarca(marca)}<strong>${esc(marca)}</strong><span>${total} ${total === 1 ? "viatura" : "viaturas"}</span></a></li>`
       )
       .join("");
     seccao.hidden = false;
   } catch {
     // Sem ligação à base de dados: a secção fica escondida.
   }
+}
+
+const LOGOS_MARCAS = {
+  bmw: "bmw", audi: "audi", volvo: "volvo", porsche: "porsche", tesla: "tesla",
+  volkswagen: "volkswagen", peugeot: "peugeot", mini: "mini",
+};
+
+/** Logótipo da marca (Simple Icons, a branco). Marcas sem logótipo ficam só com o nome. */
+function logoMarca(marca) {
+  const slug = LOGOS_MARCAS[String(marca).toLowerCase()];
+  if (!slug) return "";
+  return `<img class="cartao-marca__logo" src="https://cdn.simpleicons.org/${slug}/ffffff" alt="" width="48" height="48" loading="lazy">`;
 }
 
 function preencherServicos() {
