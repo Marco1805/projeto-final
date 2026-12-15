@@ -67,7 +67,7 @@ function logoMarca(marca) {
   const nome = String(marca).toLowerCase();
   // Mercedes-Benz: logótipo em domínio público (Wikimedia Commons), a preto, passado a branco por CSS.
   if (nome.startsWith("mercedes")) {
-    return `<img class="cartao-marca__logo cartao-marca__logo--branco" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_Logo_2010.svg?width=128" alt="" width="48" height="48" loading="lazy">`;
+    return `<img class="cartao-marca__logo cartao-marca__logo--branco" src="https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_(2025).svg" alt="" width="48" height="48" loading="lazy">`;
   }
   const slug = LOGOS_MARCAS[nome];
   if (!slug) return "";
