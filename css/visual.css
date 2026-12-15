@@ -119,3 +119,45 @@ main > .seccao h2,
 }
 
 .servicos-grelha { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+
+.cartao-marca__logo--branco { filter: brightness(0) invert(1); }
+
+/* ---------- Cabeçalhos das páginas interiores ---------- */
+.hero--pagina { min-height: 17rem; display: flex; align-items: flex-end; }
+.hero--pagina.hero--imagem::before {
+  background:
+    linear-gradient(90deg, rgba(7, 9, 12, 0.96) 0%, rgba(7, 9, 12, 0.7) 55%, rgba(7, 9, 12, 0.2) 100%),
+    var(--hero-imagem) center 60% / cover no-repeat;
+  opacity: 1;
+}
+.hero--pagina h1 {
+  font-size: clamp(2.6rem, 7vw, 5rem);
+  font-stretch: 75%;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+main h1 { font-stretch: 80%; font-weight: 800; letter-spacing: -0.02em; }
+
+/* ---------- Catálogo: cartões grandes com a foto em destaque ---------- */
+.cartao--horizontal { padding: 0; gap: 0; text-align: left; }
+.cartao--horizontal .cartao__media {
+  width: 44%;
+  min-width: 17rem;
+  max-width: none;
+  min-height: 15rem;
+  aspect-ratio: auto;
+  align-self: stretch;
+  border-radius: 0;
+  position: relative;
+}
+.cartao--horizontal .cartao__media img { height: 100%; aspect-ratio: auto; }
+.cartao--horizontal .cartao__corpo { padding: 1.5rem 1.75rem; }
+.cartao--horizontal .cartao__titulo { font-size: 1.7rem; font-stretch: 85%; font-weight: 800; }
+.cartao__preco-topo-bloco .cartao__preco { font-size: 2.1rem; font-stretch: 85%; font-weight: 800; color: var(--acento-hover); }
+.cartao--horizontal .cartao__specs { justify-content: flex-start; }
+@media (max-width: 48rem) {
+  .cartao--horizontal { flex-direction: column; }
+  .cartao--horizontal .cartao__media { width: 100%; min-height: 0; aspect-ratio: 16 / 10; }
+  .cartao--horizontal .cartao__media img { aspect-ratio: 16 / 10; }
+}
