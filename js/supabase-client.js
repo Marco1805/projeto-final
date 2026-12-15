@@ -35,6 +35,7 @@ export async function obterSupabase() {
 
 /** URL pública de uma fotografia guardada no bucket "viaturas" do Supabase Storage. */
 export function urlFotografia(caminho) {
+  if (/^https?:\/\//i.test(String(caminho))) return String(caminho);
   const base = SUPABASE_URL.replace(/\/$/, "");
   const codificado = String(caminho).split("/").map(encodeURIComponent).join("/");
   return `${base}/storage/v1/object/public/viaturas/${codificado}`;

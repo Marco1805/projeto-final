@@ -3,7 +3,7 @@ import { aplicarFiltros } from "./filtros.js";
 
 export const TAMANHO_PAGINA = 12;
 
-const FOTOS = "viatura_fotografias(caminho, ordem, principal)";
+const FOTOS = "viatura_fotografias(caminho, legenda, ordem, principal)";
 const COLUNAS_CARTAO = `id, marca, modelo, versao, ano, preco, quilometragem, combustivel, caixa, estado, destaque, dados_demonstracao, ${FOTOS}`;
 const COLUNAS_DETALHE = `*, ${FOTOS}`;
 const ID_VALIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

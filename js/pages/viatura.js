@@ -56,6 +56,7 @@ function htmlGaleriaSupercars(v, nome) {
           <span class="seta-cima">↑</span>
         </button>
       </div>
+      <p class="galeria-credito" id="foto-credito" style="grid-column:1/-1;margin:.4rem 0 0;font-size:.75rem;color:var(--texto-secundario)">${esc(listaFotografias[0].legenda || "")}</p>
     </div>`;
 }
 
@@ -368,6 +369,8 @@ function mostrar(v) {
     if (!listaFotografias.length) return;
     indiceFotoAtual = (novoIndice + listaFotografias.length) % listaFotografias.length;
     fotoPrincipal.src = urlFotografia(listaFotografias[indiceFotoAtual].caminho);
+    const credito = document.getElementById("foto-credito");
+    if (credito) credito.textContent = listaFotografias[indiceFotoAtual].legenda || "";
     if (contador) contador.textContent = `📷 ${indiceFotoAtual + 1} / ${listaFotografias.length}`;
     miniaturas.forEach((btn, i) => {
       btn.classList.toggle("miniatura-supercars--ativa", i === indiceFotoAtual);
