@@ -6,7 +6,6 @@ import {
   eliminarPedidoRetoma,
   listarPedidosRetoma,
   obterFotografiasRetoma,
-  urlFotografiaRetoma,
 } from "../services/retoma-admin.js";
 
 function htmlViaturaInteresse(pedido) {
@@ -16,17 +15,15 @@ function htmlViaturaInteresse(pedido) {
 }
 
 function htmlLinha(pedido) {
-  const totalFotos = Array.isArray(pedido.retoma_fotografias)
-    ? pedido.retoma_fotografias.length
-    : (pedido.retoma_fotografias?.[0]?.count ?? pedido.total_fotos ?? 0);
-  const nomeViatura = `${pedido.marca_viatura ?? ""} ${pedido.modelo_viatura ?? ""}`.trim() || "Viatura";
+  const totalFotos = pedido.fotografias?.length ?? 0;
+  const nomeViatura = `${pedido.marca ?? ""} ${pedido.modelo ?? ""}`.trim() || "Viatura";
 
   const detalhesViatura = [
-    pedido.ano_viatura ? esc(pedido.ano_viatura) : "",
-    pedido.quilometragem_viatura != null && pedido.quilometragem_viatura !== ""
-      ? esc(formatarKm(pedido.quilometragem_viatura))
+    pedido.ano ? esc(pedido.ano) : "",
+    pedido.quilometragem != null && pedido.quilometragem !== ""
+      ? esc(formatarKm(pedido.quilometragem))
       : "",
-    pedido.combustivel_viatura ? esc(rotulo(COMBUSTIVEIS, pedido.combustivel_viatura)) : "",
+    pedido.combustivel ? esc(rotulo(COMBUSTIVEIS, pedido.combustivel)) : "",
   ].filter(Boolean).join(" · ");
 
   return `
@@ -42,12 +39,12 @@ function htmlLinha(pedido) {
         ${detalhesViatura ? `<span class="tabela__secundario">${detalhesViatura}</span>` : ""}
       </td>
       <td>
-        ${pedido.descricao ? `<div class="tabela__mensagem">${esc(pedido.descricao)}</div>` : `<span class="tabela__secundario">Sem descrição</span>`}
+        ${pedido.observacoes ? `<div class="tabela__mensagem">${esc(pedido.observacoes)}</div>` : `<span class="tabela__secundario">Sem descrição</span>`}
       </td>
       <td>${htmlViaturaInteresse(pedido)}</td>
       <td class="num">
         ${totalFotos > 0 ? `<span>${totalFotos}</span><br>` : ""}
-        <button class="ligacao" type="button" data-acao="ver-fotos" data-nome="${esc(nomeViatura)}" style="font-size:0.85rem">Ver fotos</button>
+        ${totalFotos > 0 ? `<button class="ligacao" type="button" data-acao="ver-fotos" data-nome="${esc(nomeViatura)}" style="font-size:0.85rem">Ver fotos</button>` : `<span class="tabela__secundario">Sem fotos</span>`}
       </td>
       <td>
         <label class="so-leitores" for="est-${esc(pedido.id)}">Estado do pedido de retoma de ${esc(pedido.nome)}</label>
@@ -61,7 +58,7 @@ function htmlLinha(pedido) {
     </tr>`;
 }
 
-async function abrirModalFotos(pedidoId, nomeViatura, avisar) {
+async function abrirModalFotos(caminhos, nomeViatura, avisar) {
   const dialogo = document.createElement("dialog");
   dialogo.className = "dialogo";
   dialogo.setAttribute("aria-labelledby", "dialogo-fotos-titulo");
@@ -83,7 +80,7 @@ async function abrirModalFotos(pedidoId, nomeViatura, avisar) {
   dialogo.showModal();
 
   try {
-    const fotos = await obterFotografiasRetoma(pedidoId);
+    const fotos = await obterFotografiasRetoma(caminhos);
     const conteudo = dialogo.querySelector("#dialogo-fotos-conteudo");
     if (!fotos.length) {
       conteudo.style.display = "block";
@@ -95,8 +92,8 @@ async function abrirModalFotos(pedidoId, nomeViatura, avisar) {
       <ul class="fotos-admin" style="margin-top:0;">
         ${fotos.map((f) => `
           <li class="foto-admin">
-            <a href="${esc(urlFotografiaRetoma(f.caminho))}" target="_blank" rel="noopener" title="Abrir imagem original">
-              <img src="${esc(urlFotografiaRetoma(f.caminho))}" alt="Fotografia de ${esc(nomeViatura)}" loading="lazy">
+            <a href="${esc(f.url)}" target="_blank" rel="noopener" title="Abrir imagem original">
+              <img src="${esc(f.url)}" alt="Fotografia de ${esc(nomeViatura)}" loading="lazy">
             </a>
           </li>
         `).join("")}
@@ -124,11 +121,14 @@ export async function mostrar(raiz, ctx) {
 
   const lista = document.getElementById("lista-retomas");
   const filtro = document.getElementById("p-estado");
+  const fotosPorPedido = new Map();
 
   async function carregar() {
     lista.innerHTML = `<p role="status">A carregar pedidos de retoma…</p>`;
     try {
       const pedidos = await listarPedidosRetoma({ estado: filtro.value });
+      fotosPorPedido.clear();
+      pedidos.forEach((p) => fotosPorPedido.set(p.id, p.fotografias ?? []));
       lista.innerHTML = pedidos.length
         ? `<div class="tabela-envolvente"><table class="tabela">
             <caption class="so-leitores">Pedidos de retoma</caption>
@@ -177,7 +177,7 @@ export async function mostrar(raiz, ctx) {
     const botaoFotos = evento.target.closest('[data-acao="ver-fotos"]');
     if (botaoFotos) {
       const tr = botaoFotos.closest("tr");
-      abrirModalFotos(tr.dataset.id, botaoFotos.dataset.nome, ctx.avisar);
+      abrirModalFotos(fotosPorPedido.get(tr.dataset.id) ?? [], botaoFotos.dataset.nome, ctx.avisar);
       return;
     }
 

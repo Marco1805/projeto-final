@@ -2,7 +2,7 @@ import { montarLayout, htmlContactos } from "../ui/layout.js";
 import { esc, COMBUSTIVEIS } from "../ui/format.js";
 import { htmlCampo, htmlArmadilha, limparErros, mostrarErroGeral, mostrarErros } from "../ui/formularios.js";
 import { listarOpcoesViaturas } from "../services/viaturas.js";
-import { criarPedidoRetoma, enviarFotografiaRetoma, validarImagemRetoma } from "../services/retoma.js";
+import { criarPedidoRetoma, validarImagemRetoma } from "../services/retoma.js";
 import { validarPedidoRetoma } from "../services/validacao.js";
 
 montarLayout("retoma");
@@ -117,14 +117,9 @@ function ligarFormularioRetoma(painel, formulario) {
     try {
       // Campo-armadilha preenchido: é um robô. Finge sucesso sem enviar nada.
       if (!formulario.elements.website.value) {
-        const pedidoId = await criarPedidoRetoma(dados);
-
-        if (ficheiros.length > 0) {
-          for (let i = 0; i < ficheiros.length; i++) {
-            botao.textContent = `A enviar fotografia ${i + 1} de ${ficheiros.length}…`;
-            await enviarFotografiaRetoma(pedidoId, ficheiros[i]);
-          }
-        }
+        await criarPedidoRetoma(dados, ficheiros, (n, total) => {
+          botao.textContent = `A enviar fotografia ${n} de ${total}…`;
+        });
       }
 
       painel.innerHTML = `
