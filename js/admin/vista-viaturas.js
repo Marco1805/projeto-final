@@ -32,8 +32,10 @@ function htmlLinha(v) {
       <td>
         <div class="tabela__acoes">
           <a class="botao botao--contorno botao--pequeno" href="#viaturas/${encodeURIComponent(v.id)}">Editar</a>
+          <a class="botao botao--pequeno" href="viatura.html?id=${encodeURIComponent(v.id)}" target="_blank" title="Ver no site">Ver</a>
           <button class="botao botao--perigo botao--pequeno" type="button" data-acao="eliminar" data-nome="${esc(nome)}">Eliminar</button>
         </div>
+
       </td>
     </tr>`;
 }

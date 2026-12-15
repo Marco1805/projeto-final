@@ -12,16 +12,27 @@ export const TABELAS_PEDIDOS = {
  */
 async function criarPedido(tabela, dados) {
   const supabase = await obterSupabase();
-  let { error } = await supabase.from(tabela).insert(dados);
+  const dadosLimpos = { ...dados };
+
+  if ("viatura_id" in dadosLimpos) {
+    const vId = String(dadosLimpos.viatura_id ?? "").trim();
+    dadosLimpos.viatura_id = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(vId) ? vId : null;
+  }
+
+  for (const k of Object.keys(dadosLimpos)) {
+    if (dadosLimpos[k] === undefined) delete dadosLimpos[k];
+  }
+
+  let { error } = await supabase.from(tabela).insert(dadosLimpos);
 
   // Se der erro de política RLS sobre o estado, tenta alternar o estado ou omiti-lo
   if (error && (error.message?.includes("policy") || error.code === "42501")) {
-    const estadoAlt = dados.estado === "pendente" ? "novo" : "pendente";
-    const resAlt = await supabase.from(tabela).insert({ ...dados, estado: estadoAlt });
+    const estadoAlt = dadosLimpos.estado === "pendente" ? "novo" : "pendente";
+    const resAlt = await supabase.from(tabela).insert({ ...dadosLimpos, estado: estadoAlt });
     if (!resAlt.error) {
       error = null;
     } else {
-      const { estado, ...dadosSemEstado } = dados;
+      const { estado, ...dadosSemEstado } = dadosLimpos;
       const resSem = await supabase.from(tabela).insert(dadosSemEstado);
       if (!resSem.error) error = null;
     }
@@ -75,10 +86,15 @@ export async function eliminarPedido(tipo, id) {
 
 export async function contarPedidos(tipo, estado) {
   const supabase = await obterSupabase();
-  const { count, error } = await supabase
+  let consulta = supabase
     .from(TABELAS_PEDIDOS[tipo])
-    .select("id", { count: "exact", head: true })
-    .eq("estado", estado);
+    .select("id", { count: "exact", head: true });
+  if (tipo === "retoma" && (estado === "novo" || estado === "pendente")) {
+    consulta = consulta.or("estado.eq.novo,estado.eq.pendente");
+  } else if (estado) {
+    consulta = consulta.eq("estado", estado);
+  }
+  const { count, error } = await consulta;
   if (error) throw error;
   return count ?? 0;
 }

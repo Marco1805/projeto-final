@@ -27,7 +27,8 @@ export async function obterSupabase() {
     const { createClient } = await import(
       `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${VERSAO_SUPABASE_JS}/+esm`
     );
-    cliente = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    // As tabelas do stand vivem no schema "stand" (o portefólio usa "public").
+    cliente = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, { db: { schema: "stand" } });
   }
   return cliente;
 }

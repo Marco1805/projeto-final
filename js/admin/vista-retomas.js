@@ -16,7 +16,9 @@ function htmlViaturaInteresse(pedido) {
 }
 
 function htmlLinha(pedido) {
-  const totalFotos = pedido.retoma_fotografias?.[0]?.count ?? 0;
+  const totalFotos = Array.isArray(pedido.retoma_fotografias)
+    ? pedido.retoma_fotografias.length
+    : (pedido.retoma_fotografias?.[0]?.count ?? pedido.total_fotos ?? 0);
   const nomeViatura = `${pedido.marca_viatura ?? ""} ${pedido.modelo_viatura ?? ""}`.trim() || "Viatura";
 
   const detalhesViatura = [
@@ -44,9 +46,8 @@ function htmlLinha(pedido) {
       </td>
       <td>${htmlViaturaInteresse(pedido)}</td>
       <td class="num">
-        ${totalFotos > 0
-          ? `<span>${totalFotos}</span><br><button class="ligacao" type="button" data-acao="ver-fotos" data-nome="${esc(nomeViatura)}">Ver fotos</button>`
-          : `<span class="tabela__secundario">0</span>`}
+        ${totalFotos > 0 ? `<span>${totalFotos}</span><br>` : ""}
+        <button class="ligacao" type="button" data-acao="ver-fotos" data-nome="${esc(nomeViatura)}" style="font-size:0.85rem">Ver fotos</button>
       </td>
       <td>
         <label class="so-leitores" for="est-${esc(pedido.id)}">Estado do pedido de retoma de ${esc(pedido.nome)}</label>

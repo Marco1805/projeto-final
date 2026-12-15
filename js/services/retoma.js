@@ -122,9 +122,20 @@ export async function enviarFotografiaRetoma(pedidoId, ficheiro) {
 
 export async function listarPedidosRetoma({ estado = "" } = {}) {
   const supabase = await obterSupabase();
+  try {
+    let consulta = supabase
+      .from("pedidos_retoma")
+      .select("*, viaturas:viatura_interesse_id(id, marca, modelo, ano), retoma_fotografias(id, caminho)")
+      .order("criado_em", { ascending: false })
+      .limit(200);
+    if (estado) consulta = consulta.eq("estado", estado);
+    const { data, error } = await consulta;
+    if (!error && data) return data;
+  } catch {}
+
   let consulta = supabase
     .from("pedidos_retoma")
-    .select("*, viaturas:viatura_interesse_id(id, marca, modelo, ano), retoma_fotografias(id, caminho)")
+    .select("*, viaturas:viatura_interesse_id(id, marca, modelo, ano)")
     .order("criado_em", { ascending: false })
     .limit(200);
   if (estado) consulta = consulta.eq("estado", estado);

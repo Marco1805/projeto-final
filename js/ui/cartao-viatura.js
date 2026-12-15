@@ -5,7 +5,13 @@ export function htmlCartao(v, { horizontal = false } = {}) {
   const nome = `${v.marca} ${v.modelo}`;
   const media = v.fotoPrincipal
     ? `<img src="${esc(urlFotografia(v.fotoPrincipal.caminho))}" alt="Fotografia de ${esc(nome)}" width="800" height="500" loading="lazy">`
-    : `<div class="cartao__sem-foto"><span>Fotografia em breve</span></div>`;
+    : `<div class="cartao__sem-foto">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <span>Fotografia em breve</span>
+      </div>`;
 
   const isVendido = v.estado === "vendida";
 
@@ -38,22 +44,27 @@ export function htmlCartao(v, { horizontal = false } = {}) {
       <article class="cartao cartao--horizontal${isVendido ? " cartao--vendido" : ""}">
         <a class="cartao__media" href="${urlDetalhe}" aria-label="Ver detalhes de ${esc(nome)}">
           ${media}
+          ${v.iva_dedutivel ? `<span class="cartao__faixa-iva">IVA Dedutível</span>` : ""}
           ${etiquetas ? `<div class="cartao__etiquetas">${etiquetas}</div>` : ""}
         </a>
         <div class="cartao__corpo">
-          <div class="cartao__detalhes">
-            <h3 class="cartao__titulo">
-              <a class="cartao__ligacao" href="${urlDetalhe}">${esc(nome)}</a>
-            </h3>
-            ${v.versao ? `<p class="cartao__versao">${esc(v.versao)}</p>` : ""}
-            <div class="cartao__specs">${itensSpecs.join("")}</div>
-            <p class="cartao__garantia">${isVendido ? `<span style="color:#ef4444;font-weight:700">Viatura entregue a cliente</span>` : `Garantia: <span>${esc(mesesGarantia)}</span>`}</p>
+          <div class="cartao__cabeca-horizontal">
+            <div class="cartao__identificacao">
+              <h3 class="cartao__titulo">
+                <a class="cartao__ligacao" href="${urlDetalhe}">${esc(nome)}</a>
+              </h3>
+              ${v.versao ? `<p class="cartao__versao">${esc(v.versao)}</p>` : ""}
+            </div>
+            <div class="cartao__preco-topo-bloco">
+              <span class="cartao__preco num">${esc(formatarPreco(v.preco))}</span>
+            </div>
           </div>
-          <div class="cartao__preco-coluna">
-            <p class="cartao__preco num">${esc(formatarPreco(v.preco))}</p>
+          <div class="cartao__specs">${itensSpecs.join("")}</div>
+          <div class="cartao__rodape-horizontal">
+            <p class="cartao__garantia">${isVendido ? `<span style="color:#ef4444;font-weight:700">Viatura entregue a cliente</span>` : `Garantia: <span>${esc(mesesGarantia)}</span>`}</p>
             ${isVendido ? `
-              <div class="cartao__financiamento-caixa" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.1)">
-                <span class="cartao__financiamento-valor" style="color:#fca5a5;font-size:1.05rem">VENDIDO</span>
+              <div class="cartao__financiamento-caixa cartao__financiamento-caixa--vendido">
+                <span class="cartao__financiamento-valor">VENDIDO</span>
                 <span class="cartao__financiamento-prazo">Viatura Indisponível</span>
               </div>` : (parcelaMes ? `
               <div class="cartao__financiamento-caixa">
@@ -63,6 +74,7 @@ export function htmlCartao(v, { horizontal = false } = {}) {
           </div>
         </div>
       </article>`;
+
   }
 
   return `

@@ -1,11 +1,8 @@
-/*
- * Conteúdo comercial do stand. Tudo o que aparece no site e que depende do negócio
- * (nome, textos, contactos) está aqui, para ser alterado sem mexer no restante código.
- *
- * Os valores abaixo são PROVISÓRIOS. Os contactos estão vazios de propósito:
- * só aparecem no site depois de preenchidos com dados reais.
+/**
+ * Configuração e dados institucionais do stand SuperAuto Sport.
  */
 export const SITE = {
+
   // Nome oficial do stand
   nome: "SuperAuto Sport",
 
@@ -90,8 +87,8 @@ export const SITE = {
         texto: "Garantia e acompanhamento após a compra.",
       },
     ],
-    nota: "(Conteúdo provisório — a ser personalizado com a identidade do stand.)",
   },
+
 
   // Perguntas frequentes
   faq: [

@@ -116,7 +116,7 @@ export function validarViatura(entrada) {
   const segmentosValidos = ["citadino", "sedan", "carrinha", "suv", "coupe", "cabrio", "monovolume", "utilitario", "outro"];
   if (segmento && !segmentosValidos.includes(segmento)) erros.segmento = "Escolha um segmento válido.";
 
-  const garantia = numeroInteiro(entrada.garantia_meses, { minimo: 0, maximo: 120 });
+  const garantia = inteiro("garantia_meses", "Indique um número de meses de garantia válido (0 a 120).", 0, 120, { opcional: true });
   if (texto(entrada.garantia_meses) && garantia === null) erros.garantia_meses = "Indique um número de meses de garantia válido (0 a 120).";
 
   const equipamento = String(entrada.equipamento ?? "")

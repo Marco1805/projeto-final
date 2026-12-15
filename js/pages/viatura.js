@@ -20,11 +20,14 @@ function htmlGaleriaSupercars(v, nome) {
     return `
       <div class="galeria-supercars">
         <div class="galeria-supercars__moldura">
-          <div class="cartao__sem-foto" style="height:460px;display:flex;align-items:center;justify-content:center;background:var(--bg-campo);border-radius:var(--raio-lg)">
-            <span>Fotografias em preparação</span>
+          <div class="cartao__sem-foto" style="height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg-campo);border-radius:var(--raio-lg);gap:0.75rem;padding:2rem;text-align:center">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.55" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span style="font-size:1.15rem;font-weight:700;color:var(--texto-puro)">Fotografias de ${esc(nome)} em preparação</span>
+            <span style="font-size:0.9rem;color:var(--texto-secundario)">Contacte a nossa equipa para solicitar fotos detalhadas e vídeo desta viatura</span>
           </div>
         </div>
       </div>`;
+
   }
 
   const miniaturas = listaFotografias.map((f, i) => `
@@ -58,16 +61,16 @@ function htmlGaleriaSupercars(v, nome) {
 
 function htmlEspecificacoesGrid(v) {
   const specs = [
-    { icone: "📅", titulo: v.ano ? `11/${v.ano}` : "N/D", subtitulo: "Mês/Ano" },
+    { icone: "📅", titulo: v.ano ? String(v.ano) : "N/D", subtitulo: "Ano" },
     { icone: "⏱", titulo: v.quilometragem != null ? formatarKm(v.quilometragem) : "N/D", subtitulo: "Quilómetros" },
     { icone: "⛽", titulo: rotulo(COMBUSTIVEIS, v.combustivel) || "N/D", subtitulo: "Combustível" },
     { icone: "⚙", titulo: rotulo(CAIXAS, v.caixa) || "Manual", subtitulo: "Transmissão" },
     { icone: "🔧", titulo: v.cilindrada_cc ? `${v.cilindrada_cc} cm³` : "N/D", subtitulo: "Cilindrada" },
     { icone: "⚡", titulo: v.potencia_cv ? `${v.potencia_cv} cv` : "N/D", subtitulo: "Potência" },
-    { icone: "🎨", titulo: v.cor || "Nacional", subtitulo: "Cor" },
-    { icone: "🇵🇹", titulo: "Nacional", subtitulo: "Origem" },
+    { icone: "🎨", titulo: v.cor || "Sob consulta", subtitulo: "Cor" },
+    { icone: "🛡️", titulo: v.garantia_meses ? `${v.garantia_meses} meses` : "18 meses", subtitulo: "Garantia" },
     { icone: "🚗", titulo: rotulo(SEGMENTOS, v.segmento) || "Automóvel", subtitulo: "Segmento" },
-    { icone: "👥", titulo: v.lugares ? `${v.lugares} lug.` : "5 lug.", subtitulo: "Capacidade" },
+    { icone: "👥", titulo: v.lugares ? `${v.lugares} lug.` : "5 lug.", subtitulo: "Lotação" },
   ];
 
   return `
@@ -83,6 +86,7 @@ function htmlEspecificacoesGrid(v) {
       `).join("")}
     </div>`;
 }
+
 
 function htmlPainelContacto(v, nome) {
   const garantia = v.garantia_meses ? `${v.garantia_meses} meses` : "18 meses";
@@ -187,40 +191,28 @@ function htmlAbaEquipamento(v) {
       </div>`;
   }
 
-  const categoriasPadrao = [
-    { titulo: "Áudio e Multimédia", itens: ["Apple CarPlay e Android Auto", "Bluetooth Mãos-Livres", "Ecrã Tátil Multifunções"] },
-    { titulo: "Conforto e Interior", itens: ["Ar Condicionado Automático", "Bancos Conforto", "Volante Multifunções em Pele"] },
-    { titulo: "Segurança e Protecção", itens: ["Sensores de Estacionamento", "Faróis LED", "Controlo de Estabilidade e Tração"] },
-  ];
-
   return `
     <div class="detalhe__seccao-bloco">
-      <h2>Equipamento da Viatura</h2>
-      <div class="equipamento-categorias-grelha" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(18rem, 1fr));gap:1.25rem;margin-top:1.5rem">
-        ${categoriasPadrao.map((c) => `
-          <div class="equipamento-categoria-bloco">
-            <h3>${esc(c.titulo)}</h3>
-            <ul class="equipamento-lista">
-              ${c.itens.map((i) => `
-                <li class="equipamento-item"><span class="check-icone">✓</span><span>${esc(i)}</span></li>
-              `).join("")}
-            </ul>
-          </div>
-        `).join("")}
-      </div>
+      <h2>Equipamento e Opcionais</h2>
+      <p style="color:var(--texto-secundario);margin:1.25rem 0;line-height:1.6">Esta viatura inclui o equipamento de série correspondente à sua especificação original. Para consultar a lista detalhada de extras e opcionais instalados nesta unidade, entre em contacto com a nossa equipa comercial.</p>
     </div>`;
 }
 
 function htmlAbaDescricao(v) {
   const garantia = v.garantia_meses ? `${v.garantia_meses} meses` : "18 meses";
-  const desc = v.descricao ? esc(v.descricao).replace(/\n+/g, "</p><p>") : `Viatura ${esc(v.marca)} ${esc(v.modelo)} em excelente estado de conservação, totalmente inspecionada com garantia contratual de ${esc(garantia)}.`;
+  const desc = v.descricao
+    ? esc(v.descricao).replace(/\n+/g, "</p><p>")
+    : `Viatura ${esc(v.marca)} ${esc(v.modelo)}${v.versao ? ` ${esc(v.versao)}` : ""} rigorosamente inspecionada pela SuperAuto Sport, com histórico verificado e garantia contratual de ${esc(garantia)}. Disponível para visita e test drive nas nossas instalações no Porto.`;
 
   const dadosPrincipais = [
     v.ano ? `Ano de Fabrico / Matrícula: ${v.ano}` : null,
     v.quilometragem != null ? `Quilometragem Verificada: ${formatarKm(v.quilometragem)}` : null,
     v.combustivel ? `Combustível: ${rotulo(COMBUSTIVEIS, v.combustivel)}` : null,
     v.caixa ? `Transmissão: ${rotulo(CAIXAS, v.caixa)}` : null,
+    v.cilindrada_cc ? `Cilindrada: ${v.cilindrada_cc} cm³` : null,
     v.potencia_cv ? `Potência do Motor: ${v.potencia_cv} cv` : null,
+    v.cor ? `Cor Exterior: ${esc(v.cor)}` : null,
+    v.segmento ? `Segmento: ${rotulo(SEGMENTOS, v.segmento)}` : null,
     `Garantia Contratual: ${garantia}`,
     "Viatura com revisão técnica completa efetuada",
     "Pronta a circular sem despesas adicionais",
@@ -244,6 +236,7 @@ function htmlAbaDescricao(v) {
       </div>
     </div>`;
 }
+
 
 function htmlAbaLocalizacao(v) {
   return `
@@ -466,6 +459,7 @@ function mostrarMensagem(dados) {
 
 async function carregarSemelhantes(v) {
   try {
+    document.querySelector(".seccao-semelhantes")?.remove();
     const filtros = { q: '', marca: v.marca, segmento: '', combustivel: '', precoMin: null, precoMax: null, anoMin: null, kmMax: null, ivaDedutivel: false, ordenar: 'recentes' };
     const { viaturas } = await listarViaturas(filtros, 0);
     const semelhantes = viaturas.filter(s => s.id !== v.id).slice(0, 3);
@@ -486,35 +480,55 @@ async function carregarSemelhantes(v) {
   } catch (e) { console.error(e); }
 }
 
-async function iniciar() {
-  const params = new URLSearchParams(
-    window.location.search || (window.location.hash.includes("?") ? window.location.hash.slice(window.location.hash.indexOf("?")) : "")
-  );
-  let idBruto = params.get("id") || params.get("viatura") || "";
-  let id = idBruto.trim().replace(/[/?#].*$/, "");
-
-  let viatura = null;
+function extrairIdDoUrl() {
+  // 1. Dos parâmetros normais (?id=... ou ?viatura=...)
+  const paramsSearch = new URLSearchParams(window.location.search);
+  let id = paramsSearch.get("id") || paramsSearch.get("viatura");
   if (id) {
-    try {
-      viatura = await obterViatura(id);
-    } catch (e) {
-      console.warn("Erro ao obter viatura por ID:", e);
+    const limpo = id.trim().match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+    if (limpo) return limpo[0];
+    return id.trim().replace(/[/?#].*$/, "");
+  }
+
+  // 2. Dos parâmetros contidos no hash (ex: #?id=... ou #detalhe?id=...)
+  if (window.location.hash.includes("?")) {
+    const hashParams = new URLSearchParams(window.location.hash.slice(window.location.hash.indexOf("?")));
+    id = hashParams.get("id") || hashParams.get("viatura");
+    if (id) {
+      const limpo = id.trim().match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+      if (limpo) return limpo[0];
+      return id.trim().replace(/[/?#].*$/, "");
     }
   }
 
-  // Apenas se NENHUM ID tiver sido especificado no URL (ex: navegação direta para viatura.html), carrega uma viatura inicial
-  if (!viatura && !id) {
-    try {
-      const { viaturas } = await listarViaturas({}, 0);
-      if (viaturas && viaturas.length > 0) {
-        viatura = (await obterViatura(viaturas[0].id)) || viaturas[0];
-        if (viatura) {
-          window.history.replaceState(null, "", `?id=${viatura.id}`);
-        }
-      }
-    } catch (e) {
-      console.error("Erro ao carregar viatura fallback:", e);
-    }
+  // 3. De UUID presente no hash (ex: #viaturas/UUID ou #UUID)
+  const matchHash = window.location.hash.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if (matchHash) return matchHash[0];
+
+  // 4. De UUID presente no pathname
+  const matchPath = window.location.pathname.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  if (matchPath) return matchPath[0];
+
+  return "";
+}
+
+async function iniciar() {
+  document.querySelector(".seccao-semelhantes")?.remove();
+  const id = extrairIdDoUrl();
+
+  if (!id) {
+    return mostrarMensagem({
+      titulo: "Nenhuma viatura selecionada",
+      texto: "Escolha uma viatura no nosso catálogo para consultar todas as características e solicitar informações.",
+      acao: { texto: "Ver todas as viaturas", href: "catalogo.html" },
+    });
+  }
+
+  let viatura = null;
+  try {
+    viatura = await obterViatura(id);
+  } catch (e) {
+    console.warn("Erro ao obter viatura por ID:", e);
   }
 
   if (!viatura) {
@@ -529,4 +543,6 @@ async function iniciar() {
   carregarSemelhantes(viatura);
 }
 
+window.addEventListener("popstate", iniciar);
+window.addEventListener("hashchange", iniciar);
 iniciar();

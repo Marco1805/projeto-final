@@ -624,6 +624,11 @@
   align-items: start;
 }
 
+.catalogo > section {
+  min-width: 0;
+  width: 100%;
+}
+
 /* Painel de Filtros */
 .filtros {
   position: sticky;

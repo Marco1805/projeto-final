@@ -92,48 +92,35 @@ export async function listarMarcas() {
 
 /** Devolve a viatura ou null se não existir (ou não for pública). */
 export async function obterViatura(id) {
-  const limpo = String(id ?? "").trim().replace(/[/?#].*$/, "");
+  const match = String(id ?? "").trim().match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  const limpo = match ? match[0] : String(id ?? "").trim().replace(/[/?#].*$/, "");
+  if (!limpo) return null;
+
   const supabase = await obterSupabase();
-
-  if (limpo && ID_VALIDO.test(limpo)) {
+  try {
+    const { data, error } = await supabase
+      .from("viaturas")
+      .select(COLUNAS_DETALHE)
+      .eq("id", limpo)
+      .maybeSingle();
+    if (!error && data) return normalizar(data);
+    
+    const resBasico = await supabase
+      .from("viaturas")
+      .select("*")
+      .eq("id", limpo)
+      .maybeSingle();
+    if (resBasico?.data) return normalizar(resBasico.data);
+  } catch (erro) {
+    console.warn("Erro ao obter viatura por ID:", erro);
     try {
-      const { data, error } = await supabase
-        .from("viaturas")
-        .select(COLUNAS_DETALHE)
-        .eq("id", limpo)
-        .maybeSingle();
-      if (!error && data) return normalizar(data);
-      
-      const resBasico = await supabase
-        .from("viaturas")
-        .select("*")
-        .eq("id", limpo)
-        .maybeSingle();
-      if (resBasico?.data) return normalizar(resBasico.data);
-    } catch (erro) {
-      console.warn("Erro ao obter viatura por ID:", erro);
-      try {
-        const { data } = await supabase.from("viaturas").select(COLUNAS_CARTAO).eq("id", limpo).maybeSingle();
-        if (data) return normalizar(data);
-      } catch {}
-    }
-    return null;
-  }
-
-  // Apenas se nenhum ID foi fornecido no URL (ex: acesso direto a viatura.html), carrega a primeira do stock
-  if (!limpo) {
-    try {
-      const { data } = await supabase
-        .from("viaturas")
-        .select(COLUNAS_DETALHE)
-        .order("criada_em", { ascending: false })
-        .limit(1);
-      if (data && data[0]) return normalizar(data[0]);
+      const { data } = await supabase.from("viaturas").select(COLUNAS_CARTAO).eq("id", limpo).maybeSingle();
+      if (data) return normalizar(data);
     } catch {}
   }
-
   return null;
 }
+
 
 /** Lista leve (id, marca, modelo, ano) para escolher uma viatura nos formulários. */
 export async function listarOpcoesViaturas() {
