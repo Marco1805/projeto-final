@@ -471,3 +471,90 @@
     height: 1.6rem;
   }
 }
+
+
+/* ==========================================================================
+   MELHORIAS: barra de topo, barra de atalhos móvel e secção de marcas
+   ========================================================================== */
+.barra-topo {
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--borda-suave);
+  font-size: 0.82rem;
+}
+.barra-topo__linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.25rem;
+}
+.barra-topo__contactos { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.barra-topo a { color: var(--texto-secundario); text-decoration: none; transition: color var(--transicao-rapida); }
+.barra-topo a:hover, .barra-topo a:focus-visible { color: var(--acento-hover); }
+.barra-topo__cta { color: var(--acento) !important; font-weight: 600; }
+@media (max-width: 48rem) { .barra-topo { display: none; } }
+
+.barra-movel { display: none; }
+@media (max-width: 48rem) {
+  .barra-movel {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 95;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: var(--bg-vidro);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--borda-media);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .barra-movel a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.72rem;
+    color: var(--texto-suave);
+    text-decoration: none;
+  }
+  .barra-movel a[aria-current="page"], .barra-movel a:hover { color: var(--acento); }
+  .whatsapp-flutuante { display: none; }
+  body { padding-bottom: 4.25rem; }
+}
+
+.seccao-marcas h2 { margin-bottom: 1.25rem; }
+.marcas-grelha {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+.cartao-marca {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--borda-suave);
+  border-radius: var(--raio-lg);
+  background: var(--bg-superficie);
+  color: var(--texto-puro);
+  text-decoration: none;
+  transition: border-color var(--transicao), transform var(--transicao), background-color var(--transicao);
+}
+.cartao-marca strong { font-size: 1.05rem; }
+.cartao-marca span { font-size: 0.8rem; color: var(--texto-suave); }
+.cartao-marca:hover, .cartao-marca:focus-visible {
+  border-color: var(--borda-acento);
+  background: var(--bg-elevado);
+  transform: translateY(-2px);
+}
+
+/* Garante o menu hambúrguer no telemóvel (o botão "Ver Viaturas" não deve ocupar o seu lugar) */
+@media (max-width: 62rem) {
+  .cabecalho .cabecalho__cta { display: none; }
+  .cabecalho .menu-hamburguer { display: flex; }
+}

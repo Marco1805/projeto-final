@@ -45,7 +45,21 @@ export function montarLayout(ativa) {
   const rodapeEl = document.getElementById("rodape");
 
   if (cabecalhoEl) {
+    const c = SITE.contactos;
+    const telHref = (c.telefone || "").replace(/[^\d+]/g, "");
+    const barraTopo = (c.telefone || c.email)
+      ? `<div class="barra-topo">
+          <div class="contentor barra-topo__linha">
+            <div class="barra-topo__contactos">
+              ${c.telefone ? `<a href="tel:${esc(telHref)}">${esc(c.telefone)}</a>` : ""}
+              ${c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}
+            </div>
+            <a class="barra-topo__cta" href="retoma.html">Vender o meu carro</a>
+          </div>
+        </div>`
+      : "";
     cabecalhoEl.innerHTML = `
+      ${barraTopo}
       <div class="contentor cabecalho__linha">
         <a class="marca" href="index.html" aria-label="${nome}, página inicial">
           ${SIMBOLO}<span>${nome}</span>
@@ -142,6 +156,15 @@ export function montarLayout(ativa) {
       </a>`
       : "";
 
+
+    const barraMovel = `
+      <nav class="barra-movel" aria-label="Atalhos">
+        <a href="index.html"${ativa === "inicio" ? ' aria-current="page"' : ""}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></a>
+        <a href="catalogo.html"${ativa === "viaturas" ? ' aria-current="page"' : ""}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 15v-3l2-5h14l2 5v3M5 15h14M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg><span>Viaturas</span></a>
+        ${SITE.whatsapp ? `<a href="https://wa.me/${esc(SITE.whatsapp)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg><span>WhatsApp</span></a>` : ""}
+        <a href="contactos.html"${ativa === "contactos" ? ' aria-current="page"' : ""}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Contactos</span></a>
+      </nav>`;
+
     rodapeEl.innerHTML = `
       <div class="contentor rodape__grelha">
         <div class="rodape__coluna-marca">
@@ -176,6 +199,7 @@ export function montarLayout(ativa) {
           <a href="admin.html">Área reservada</a>
         </div>
       </div>
-      ${botaoWhatsapp}`;
+      ${botaoWhatsapp}
+      ${barraMovel}`;
   }
 }

@@ -35,6 +35,25 @@ async function preencherMarcasHero() {
     todasMarcas.map((marca) => `<option value="${esc(marca)}">${esc(marca)}</option>`).join("");
 }
 
+async function preencherMarcas() {
+  const seccao = document.getElementById("seccao-marcas");
+  const lista = document.getElementById("marcas-grelha");
+  if (!seccao || !lista) return;
+  try {
+    const marcas = await listarMarcas();
+    if (!marcas.length) return;
+    lista.innerHTML = marcas
+      .map(
+        ({ marca, total }) =>
+          `<li><a class="cartao-marca" href="catalogo.html?marca=${encodeURIComponent(marca)}"><strong>${esc(marca)}</strong><span>${total} ${total === 1 ? "viatura" : "viaturas"}</span></a></li>`
+      )
+      .join("");
+    seccao.hidden = false;
+  } catch {
+    // Sem ligação à base de dados: a secção fica escondida.
+  }
+}
+
 function preencherServicos() {
   const seccao = document.getElementById("seccao-servicos");
   if (!SITE.servicos.length) return seccao?.remove();
@@ -237,6 +256,7 @@ async function carregarDestaques() {
 
 preencherHero();
 preencherMarcasHero();
+preencherMarcas();
 preencherServicos();
 preencherContactos();
 carregarDestaques();
