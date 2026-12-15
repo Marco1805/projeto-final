@@ -27,14 +27,14 @@ export const SITE = {
 
   // Contactos reais do stand.
   contactos: {
-    telefone: "918 894 947",
+    telefone: "220 000 000",
     email: "geral@superautosport.pt",
     morada: "Avenida Fontes Pereira de Melo, 4100-248 Porto",
     horario: "Dias úteis: 09:30 – 13:00 | 14:30 – 19:00 · Sábado: 10:00 – 13:00 | 14:30 – 17:00",
   },
 
   // WhatsApp (número internacional)
-  whatsapp: "351918894947",
+  whatsapp: "351220000000",
 
   // Redes sociais. Campos vazios não são apresentados.
   redesSociais: {

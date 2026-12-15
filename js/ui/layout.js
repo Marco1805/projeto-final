@@ -195,7 +195,7 @@ export function montarLayout(ativa) {
       </div>
       <div class="rodape__fim">
         <div class="contentor rodape__fim-linha">
-          <span>© ${new Date().getFullYear()} ${nome}. Todos os direitos reservados.</span>
+          <span>© ${new Date().getFullYear()} ${nome}. Projeto académico (CTeSP em Desenvolvimento de Produtos Multimédia, ISTEC Porto): a empresa, as viaturas, os preços e as informações apresentadas são fictícios.</span>
           <a href="admin.html">Área reservada</a>
         </div>
       </div>

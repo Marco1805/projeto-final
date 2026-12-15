@@ -90,7 +90,7 @@ function htmlEspecificacoesGrid(v) {
 
 function htmlPainelContacto(v, nome) {
   const garantia = v.garantia_meses ? `${v.garantia_meses} meses` : "18 meses";
-  const numWhatsapp = SITE.whatsapp || "351918894947";
+  const numWhatsapp = SITE.whatsapp || "351220000000";
   const msgWhatsapp = encodeURIComponent(`Olá, gostaria de saber mais informações sobre a viatura ${nome} (${formatarPreco(v.preco)}).`);
 
   // Estimativa de financiamento calculada com base no preço (120 meses indicativos)
@@ -262,7 +262,7 @@ function htmlAbaLocalizacao(v) {
             <div class="cartao-info-contacto__icone">📞</div>
             <div>
               <strong>Telefone Comercial</strong>
-              <a href="tel:+351918894947">918 894 947</a>
+              <a href="tel:+351220000000">220 000 000</a>
             </div>
           </div>
           <div class="cartao-info-contacto">
@@ -274,7 +274,7 @@ function htmlAbaLocalizacao(v) {
           </div>
           <div class="contactos-cards__acoes">
             <a class="botao botao--primario" href="https://maps.google.com/?q=Avenida+Fontes+Pereira+de+Melo+4100-248+Porto" target="_blank" rel="noopener">Obter direcções no Google Maps</a>
-            <a class="botao botao--contorno" href="https://wa.me/351918894947" target="_blank" rel="noopener">Falar no WhatsApp</a>
+            <a class="botao botao--contorno" href="https://wa.me/351220000000" target="_blank" rel="noopener">Falar no WhatsApp</a>
           </div>
         </div>
         <div class="contactos-mapa-envolvente">
