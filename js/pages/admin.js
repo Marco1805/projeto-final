@@ -3,7 +3,7 @@ import { esc } from "../ui/format.js";
 import { avisar } from "../ui/avisos.js";
 import { htmlMensagem, mensagemDeErro } from "../ui/estados.js";
 import { limparErros, mostrarErroGeral, mostrarErros, htmlCampo } from "../ui/formularios.js";
-import { eAdministrador, entrar, mensagemErroLogin, obterUtilizador, sair } from "../services/auth.js";
+import { eAdministrador, entrar, mensagemErroLogin, mfaPendente, obterUtilizador, sair, verificarCodigoMfa } from "../services/auth.js";
 import { contarPedidos } from "../services/pedidos.js";
 
 montarLayout("");
@@ -68,6 +68,36 @@ function mostrarLogin() {
         return mostrarErroGeral(formulario, "A ligação ao Supabase ainda não está configurada.");
       }
       mostrarErroGeral(formulario, mensagemErroLogin(erro));
+    }
+  });
+}
+
+function mostrarCodigo() {
+  raiz.innerHTML = `
+    <div class="admin-login">
+      <h1>Confirmar identidade</h1>
+      <p>Escreva o código de 6 dígitos da sua aplicação de autenticação.</p>
+      <form class="formulario" id="form-codigo" novalidate>
+        ${htmlCampo({ prefixo: "c", nome: "codigo", rotulo: "Código", tipo: "text", obrigatorio: true, atributos: 'inputmode="numeric" autocomplete="one-time-code" maxlength="8"' })}
+        <button class="botao botao--primario" type="submit">Confirmar</button>
+        <button class="botao botao--contorno" type="button" id="terminar">Cancelar</button>
+      </form>
+    </div>`;
+  document.getElementById("terminar").addEventListener("click", terminarSessao);
+  const formulario = document.getElementById("form-codigo");
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    limparErros(formulario);
+    const codigo = formulario.elements.codigo.value.trim();
+    if (!codigo) return mostrarErros(formulario, { codigo: "Indique o código." });
+    const botao = formulario.querySelector("button[type=submit]");
+    botao.disabled = true;
+    try {
+      await verificarCodigoMfa(codigo);
+      await iniciar();
+    } catch {
+      botao.disabled = false;
+      mostrarErroGeral(formulario, "Código incorreto ou expirado. Tente novamente.");
     }
   });
 }
@@ -172,6 +202,7 @@ async function iniciar() {
   try {
     const utilizador = await obterUtilizador();
     if (!utilizador) return mostrarLogin();
+    if (await mfaPendente()) return mostrarCodigo();
     if (!(await eAdministrador(utilizador))) return mostrarSemPermissao(utilizador);
     mostrarPainel(utilizador);
   } catch (erro) {

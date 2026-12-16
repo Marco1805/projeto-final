@@ -17,6 +17,27 @@ export async function entrar(email, palavraPasse) {
   return data.user;
 }
 
+/** Indica se a conta tem 2FA ativo e a sessão ainda não passou o segundo passo. */
+export async function mfaPendente() {
+  const supabase = await obterSupabase();
+  const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (error) throw error;
+  return data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
+
+/** Valida o código de 6 dígitos da aplicação de autenticação. */
+export async function verificarCodigoMfa(codigo) {
+  const supabase = await obterSupabase();
+  const { data: fatores, error: erroFatores } = await supabase.auth.mfa.listFactors();
+  if (erroFatores) throw erroFatores;
+  const fator = fatores?.totp?.[0];
+  if (!fator) throw new Error("Esta conta não tem autenticação de 2 passos configurada.");
+  const { data: desafio, error: erroDesafio } = await supabase.auth.mfa.challenge({ factorId: fator.id });
+  if (erroDesafio) throw erroDesafio;
+  const { error } = await supabase.auth.mfa.verify({ factorId: fator.id, challengeId: desafio.id, code: codigo.replace(/\s/g, "") });
+  if (error) throw error;
+}
+
 export async function sair() {
   const supabase = await obterSupabase();
   const { error } = await supabase.auth.signOut();
